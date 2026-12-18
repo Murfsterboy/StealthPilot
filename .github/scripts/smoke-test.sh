@@ -68,7 +68,7 @@ shot 04-manual-off
 check_crash "manual stealth"
 
 step "Install and start Shizuku"
-URL=$(curl -sfL https://api.github.com/repos/RikkaApps/Shizuku/releases/latest \
+URL=$(curl -sfL -H "Authorization: Bearer ${GH_TOKEN:-}" https://api.github.com/repos/RikkaApps/Shizuku/releases/latest \
   | python3 -c 'import sys,json; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".apk")))')
 echo "Shizuku: $URL"
 curl -sfL -o shizuku.apk "$URL" && adb install -r shizuku.apk || fail "couldn't install Shizuku"

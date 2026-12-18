@@ -51,11 +51,11 @@ def scroll(down=True):
 def main():
     cmd, text = sys.argv[1], sys.argv[2]
     if cmd == "has":
-        sys.exit(0 if find(text) else 1)
+        sys.exit(0 if find(text) is not None else 1)
     if cmd == "wait":
         end = time.time() + float(sys.argv[3] if len(sys.argv) > 3 else 20)
         while time.time() < end:
-            if find(text):
+            if find(text) is not None:
                 sys.exit(0)
             time.sleep(2)
         sys.exit(1)
