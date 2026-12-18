@@ -112,21 +112,25 @@ adb shell dumpsys wifi | grep -q "Wi-Fi is disabled" || fail "Wi-Fi wasn't turne
 open_main
 shot 08-stealth-on
 $UI has "Call divert ON" || fail "call divert wasn't sent (see activity log screenshot)"
+sleep 10; open_main   # the phone app's divert reply pops up over the app
 $UI tap "Back online now" || fail "no Back online button"
 for _ in $(seq 1 30); do [ "$(gset airplane_mode_on)" = "0" ] && break; sleep 2; done
 [ "$(gset airplane_mode_on)" = "0" ] || fail "Back online didn't turn airplane mode off"
+open_main
 $UI wait "Back online (emergency)" 20 || fail "status didn't show Back online"
 shot 09-back-online
 $UI tap "Resume stealth" || fail "no Resume button"
 for _ in $(seq 1 30); do [ "$(gset airplane_mode_on)" = "1" ] && break; sleep 2; done
 [ "$(gset airplane_mode_on)" = "1" ] || fail "Resume didn't turn airplane mode back on"
+open_main
 $UI tap "End stealth" || fail "no End button"
 for _ in $(seq 1 30); do [ "$(gset airplane_mode_on)" = "0" ] && break; sleep 2; done
 [ "$(gset airplane_mode_on)" = "0" ] || fail "airplane mode wasn't restored"
 sleep 5
 adb shell dumpsys wifi | grep -q "Wi-Fi is enabled" || fail "Wi-Fi wasn't restored"
 [ "$(gset wifi_scan_always_enabled)" != "0" ] || fail "Wi-Fi scanning wasn't restored"
-$UI wait "Call divert OFF" 120 || fail "call divert wasn't cancelled"
+for _ in $(seq 1 12); do open_main; $UI has "Call divert OFF" && break; sleep 8; done
+$UI has "Call divert OFF" || fail "call divert wasn't cancelled"
 open_main
 shot 10-stealth-off
 check_crash "Shizuku stealth"
@@ -145,11 +149,13 @@ open_main
 ZONE_OK=0
 for _ in $(seq 1 24); do
   adb emu geo fix -0.1246 51.5007 >/dev/null
+  open_main
   if $UI has "Stealth is ON"; then ZONE_OK=1; break; fi
   sleep 10
 done
 shot 12-in-zone
 if [ $ZONE_OK = 1 ]; then
+  for _ in $(seq 1 30); do [ "$(gset airplane_mode_on)" = "1" ] && break; sleep 2; done
   [ "$(gset airplane_mode_on)" = "1" ] || fail "in the zone but airplane mode is off"
 else
   fail "entering the zone didn't turn Stealth on within 4 minutes"
@@ -159,6 +165,7 @@ step "GPS zone: walk out"
 ZONE_OK=0
 for _ in $(seq 1 24); do
   adb emu geo fix -0.1400 51.5200 >/dev/null   # about 2 km away
+  open_main
   if $UI has "Stealth is off"; then ZONE_OK=1; break; fi
   sleep 10
 done
