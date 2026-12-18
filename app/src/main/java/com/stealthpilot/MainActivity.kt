@@ -136,17 +136,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         }
         ui.space(8)
         when {
-            store.stealthOn && store.manual && store.inside.isEmpty() ->
-                ui.button("End stealth") { StealthService.send(this, StealthService.A_MANUAL_OFF, "button") }
             store.stealthOn ->
                 ui.button("Back online now (${Notify.overrideLabel(this)})") { StealthService.send(this, StealthService.A_OVERRIDE, "button") }
             store.overridden(now) ->
                 ui.button("Resume stealth") { StealthService.send(this, StealthService.A_RESUME, "button") }
-            else ->
+            !store.manual ->
                 ui.button("Start stealth now (by hand)") { StealthService.send(this, StealthService.A_MANUAL_ON, "button") }
         }
-        if (store.manual && store.inside.isNotEmpty()) {
-            ui.button("End manual stealth") { StealthService.send(this, StealthService.A_MANUAL_OFF, "button") }
+        if (store.manual) {
+            ui.button("End stealth") { StealthService.send(this, StealthService.A_MANUAL_OFF, "button") }
         }
     }
 
