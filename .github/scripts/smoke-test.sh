@@ -29,6 +29,9 @@ gps() { for _ in 1 2 3; do adb emu geo fix "$2" "$1" >/dev/null; sleep 2; done; 
 
 step "Install and allow everything"
 adb logcat -c || true
+# A slow emulator can put "Pixel Launcher isn't responding" over the app and block every tap.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb install -r StealthPilot.apk || { echo "::error::install failed"; exit 1; }
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS CALL_PHONE READ_PHONE_STATE; do
   adb shell pm grant $PKG android.permission.$p
