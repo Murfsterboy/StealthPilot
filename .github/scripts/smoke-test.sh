@@ -4,6 +4,7 @@
 #  2. Manual stealth without Shizuku: Do Not Disturb on, then restored
 #  3. With Shizuku: airplane mode + Wi-Fi off, then restored; call divert codes sent and cancelled
 #  4. A GPS zone: walking in turns Stealth on, walking out turns it off
+#  5. The Power off button shuts the phone down
 set -uo pipefail
 
 PKG=com.stealthpilot
@@ -181,5 +182,21 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null; sleep 2
 for _ in 1 2 3 4 5; do adb shell input swipe 540 1800 540 400 300; done
 shot 14-activity-log
 adb logcat -d -s StealthPilot | tail -80
+
+step "Power off button (last: it shuts the emulator down)"
+open_main
+$UI tap "Power off phone" || fail "no Power off button"
+$UI wait "Power off the phone?" 10 || fail "no confirmation"
+shot 15-power-off-confirm
+$UI tap "Cancel" exact || $UI tap "CANCEL" exact || fail "no Cancel button"
+open_main
+$UI tap "Power off phone" || fail "no Power off button"
+$UI tap "Power off" exact || $UI tap "POWER OFF" exact || fail "no confirm button"
+OFF=0
+for _ in $(seq 1 45); do
+  [ "$(timeout 5 adb get-state 2>/dev/null)" = "device" ] || { OFF=1; break; }
+  sleep 2
+done
+[ $OFF = 1 ] || fail "the phone didn't power off"
 
 exit $FAILED

@@ -11,8 +11,8 @@ you've drawn on a map, and puts everything back when you leave:
 GPS keeps working in airplane mode (it only receives), so the app still knows when you leave.
 **Emergency calls (999 / 112) always work**, even in Stealth.
 
-A real power-off isn't possible: a switched-off phone can't notice it has left the zone and
-turn itself back on. Stealth mode is the closest you can get while still switching back automatically.
+Zones never power the phone off: a switched-off phone can't notice it has left the zone and
+turn itself back on. If you want it fully off, use the **Power off phone** button (see below).
 
 ## Install
 
@@ -54,6 +54,7 @@ Work down the **Setup** list until every line has a ✅. Once Shizuku is allowed
 | Tap **Back online** (notification, tile or app) | Switches everything back on for 15/30/60 min or until you leave (you choose in Settings), then Stealth resumes |
 | Walk out | Puts every setting back exactly as it was, waits for mobile signal, cancels the divert |
 | Tap **Start stealth now** (app or tile) | Stealth by hand, anywhere, until you end it |
+| Tap **Power off phone** and confirm | Turns on call divert (if set up), then shuts down. **No calls, including 999 / 112, while off.** Press the power button to turn it on, then start Shizuku so settings can be restored |
 
 The **Activity** list at the bottom of the main screen logs every step, which is useful if something didn't happen.
 

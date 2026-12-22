@@ -2,6 +2,7 @@ package com.stealthpilot
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -146,6 +147,21 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         if (store.manual) {
             ui.button("End stealth") { StealthService.send(this, StealthService.A_MANUAL_OFF, "button") }
         }
+        ui.button("Power off phone") { confirmPowerOff() }
+    }
+
+    private fun confirmPowerOff() {
+        val divert = if (store.divertReady()) "Call divert to ${store.divertNumber} is turned on first. " else ""
+        AlertDialog.Builder(this)
+            .setTitle("Power off the phone?")
+            .setMessage(
+                divert + "While it's off you can't make any calls, including 999 / 112, and it won't " +
+                    "turn itself back on. After switching it on, start Shizuku again so Stealth Pilot can " +
+                    "restore your settings."
+            )
+            .setPositiveButton("Power off") { _, _ -> StealthService.send(this, StealthService.A_POWER_OFF, "power off") }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED

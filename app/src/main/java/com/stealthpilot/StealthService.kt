@@ -32,6 +32,7 @@ class StealthService : Service() {
         const val A_RESUME = "com.stealthpilot.RESUME"
         const val A_MANUAL_ON = "com.stealthpilot.MANUAL_ON"
         const val A_MANUAL_OFF = "com.stealthpilot.MANUAL_OFF"
+        const val A_POWER_OFF = "com.stealthpilot.POWER_OFF"
 
         /** Extra distance past the zone edge before GPS alone counts you as gone (stops flapping). */
         private const val EXIT_MARGIN_M = 30f
@@ -66,6 +67,7 @@ class StealthService : Service() {
     private var retryRadios = false
     private var restoreAlerted = false
     private var lastDivertOffAttempt = 0L
+    private var poweringOffUntil = 0L
 
     private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
 
@@ -122,6 +124,7 @@ class StealthService : Service() {
                 store.manual = false
                 store.log("Manual stealth ended")
             }
+            A_POWER_OFF -> post(reason) { powerOff() }
             else -> post(reason) {}
         }
         return START_STICKY
@@ -183,8 +186,36 @@ class StealthService : Service() {
         }
     }
 
+    /** Turns the call divert on while there's still signal, then shuts the phone down. */
+    private fun powerOff() {
+        if (!Shell.available()) {
+            val why = Shell.problem(this)
+            store.log("Couldn't power off ($why)")
+            Notify.alert(this, "Phone not powered off", "$why. ${Shell.fix(this)}, then try again.")
+            return
+        }
+        store.log("POWER OFF requested")
+        if (store.divertReady() && store.divertActive.isEmpty() && !Radios.airplaneOn(this)) {
+            val type = store.divertType
+            if (!Divert.send(this, Divert.onCode(type, store.divertNumber), "on:$type")) {
+                Notify.alert(this, "Phone not powered off", "The call divert couldn't be turned on. See the Activity list.")
+                return
+            }
+            Thread.sleep(store.divertDelaySec * 1000L)
+        }
+        // Holds off evaluate(), which would otherwise cancel the divert while the phone is shutting down.
+        poweringOffUntil = System.currentTimeMillis() + 60_000
+        val r = Shell.exec("svc power shutdown || reboot -p")
+        if (r != null && !r.ok) {
+            poweringOffUntil = 0
+            store.log("Couldn't power off: ${r.out.take(200)}")
+            Notify.alert(this, "Phone not powered off", "Android refused to shut down.")
+        }
+    }
+
     private fun evaluate(reason: String) {
         val now = System.currentTimeMillis()
+        if (now < poweringOffUntil) return
         val enabled = store.zones.filter { it.enabled }.associateBy { it.id }
         val inside = store.editInside { it.filter { id -> id in enabled }.toSet() }
         val anyInside = inside.isNotEmpty() || store.manual
