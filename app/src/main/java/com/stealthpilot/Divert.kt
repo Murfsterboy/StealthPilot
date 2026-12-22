@@ -45,7 +45,7 @@ object Divert {
             store.log("Couldn't open the divert screen through Shizuku: ${r?.out?.take(200)}")
         }
         Notify.divertTap(ctx, code, kind)
-        store.log("Shizuku not available: posted a notification to tap for call divert")
+        store.log("Couldn't use Shizuku: posted a notification to tap for call divert")
         return false
     }
 

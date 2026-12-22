@@ -27,7 +27,7 @@ object Notify {
         )
         nm.createNotificationChannel(
             NotificationChannel(ALERTS, "Problems", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "When something couldn't be switched, e.g. Shizuku isn't running"
+                description = "When something couldn't be switched, e.g. Shizuku isn't available"
             }
         )
     }
@@ -85,7 +85,7 @@ object Notify {
                 b.setContentTitle("Waiting to restore your settings")
                     .setContentText(
                         "Couldn't switch back: " + store.changed.joinToString(", ") { Radios.label(it) } +
-                            ". Start Shizuku, or switch them back yourself."
+                            ". Check Shizuku in the app, or switch them back yourself."
                     )
                     .setStyle(Notification.BigTextStyle())
             }
@@ -120,7 +120,7 @@ object Notify {
         val n = Notification.Builder(ctx, ALERTS)
             .setSmallIcon(R.drawable.ic_stealth)
             .setContentTitle(title)
-            .setContentText("Shizuku isn't running, so Stealth Pilot can't do this by itself.")
+            .setContentText("${Shell.problem(ctx)}, so tap here to do this.")
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

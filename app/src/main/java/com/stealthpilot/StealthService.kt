@@ -257,14 +257,14 @@ class StealthService : Service() {
         }
 
         if (failed.isNotEmpty()) {
-            val why = if (!shell) "Shizuku isn't running" else "Android refused"
+            val why = if (!shell) Shell.problem(this) else "Android refused"
             val list = failed.joinToString(", ") { Radios.label(it) }
             store.log("Couldn't switch off: $list ($why)")
             if (!retryRadios) {
                 Notify.alert(
                     this, "Stealth is only partly on",
                     "$why, so these weren't switched off: $list. " +
-                        if (!shell) "Open Shizuku and start it; Stealth Pilot will finish the job." else ""
+                        if (!shell) "${Shell.fix(this)}; Stealth Pilot will finish the job." else ""
                 )
             }
         } else if (retryRadios) {
@@ -304,7 +304,8 @@ class StealthService : Service() {
                 store.log("Couldn't switch back: $list")
                 Notify.alert(
                     this, "Turn your phone back on",
-                    "Stealth Pilot couldn't switch back: $list. Start Shizuku (it'll then finish by itself), " +
+                    "Stealth Pilot couldn't switch back: $list. " +
+                        (if (shell == false) "${Shell.problem(this)}. ${Shell.fix(this)} (it'll then finish by itself), " else "Android refused; ") +
                         "or switch them back yourself from Quick Settings."
                 )
                 restoreAlerted = true

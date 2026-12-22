@@ -82,6 +82,22 @@ object Shell {
         else -> Status.NOT_INSTALLED
     }
 
+    /** Why commands can't run, for messages to the user. */
+    fun problem(ctx: Context) = when (status(ctx)) {
+        Status.NOT_INSTALLED -> "Shizuku isn't installed"
+        Status.NOT_RUNNING -> "Stealth Pilot can't connect to Shizuku"
+        Status.NO_PERMISSION -> "Stealth Pilot isn't allowed to use Shizuku"
+        Status.READY -> "Shizuku didn't respond"
+    }
+
+    /** What to do about [problem]. */
+    fun fix(ctx: Context) = when (status(ctx)) {
+        Status.NOT_INSTALLED -> "Install Shizuku"
+        Status.NOT_RUNNING -> "Check Shizuku is started, then reopen Stealth Pilot"
+        Status.NO_PERMISSION -> "Open Stealth Pilot and tap Allow on the Shizuku line"
+        Status.READY -> "Restart Shizuku"
+    }
+
     /** True if commands can run now. Waits briefly for Shizuku's connection after the app starts. */
     fun available(waitMs: Long = 3000): Boolean {
         val end = System.currentTimeMillis() + waitMs
